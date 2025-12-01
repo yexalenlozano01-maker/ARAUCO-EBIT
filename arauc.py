@@ -42,7 +42,7 @@ def fmt_millones(x, pos):
 # PARÁMETROS ECONÓMICOS
 # ============================
 
-EBIT_base = 380_266_000
+EBIT_base = 380_266_000      # EBIT base anual
 horiz_meses = 12
 meses = np.arange(horiz_meses + 1)
 
@@ -120,7 +120,7 @@ def construye_escenario_targets(target_prices):
 # INTERFAZ STREAMLIT
 # ============================
 
-st.title("Simulador Interactivo del EBIT de Arauco")
+st.title("📊 Simulador Interactivo del EBIT de Arauco")
 st.markdown(
     "Ajusta los precios finales (M12) y observa cómo cambian el EBIT **con** y **sin** coberturas."
 )
@@ -159,6 +159,16 @@ targets = {
     "METANOL": P_met_M12,
     "MADERA": P_mad_M12,
 }
+
+# 🔍 Bloque DEBUG para que veas que SÍ cambian los valores
+st.caption("Valores actuales de los sliders (debug)")
+st.write(
+    {
+        "UREA_M12": P_urea_M12,
+        "METANOL_M12": P_met_M12,
+        "MADERA_M12": P_mad_M12,
+    }
+)
 
 precios_df, ebit_sin, ebit_con, ahorro = construye_escenario_targets(targets)
 
@@ -206,7 +216,7 @@ ax.grid(alpha=0.3)
 ax.set_title("Evolución del EBIT con precios finales seleccionados", fontsize=14)
 ax.legend()
 
-# 👇 ESTA LÍNEA ES CLAVE PARA QUE NO SE “CONGELE” LA FIGURA
+# Esta línea fuerza a Streamlit a redibujar bien la figura en cada cambio
 st.pyplot(fig, clear_figure=True)
 
 # ============================
@@ -215,7 +225,7 @@ st.pyplot(fig, clear_figure=True)
 
 gap_final = ebit_con[-1] - ebit_sin[-1]
 
-st.subheader("Resumen del escenario")
+st.subheader("📌 Resumen del escenario")
 st.write(f"**EBIT base:** {EBIT_base/1e6:,.1f} M USD")
 st.write(f"**EBIT M12 sin coberturas:** {ebit_sin[-1]/1e6:,.1f} M USD")
 st.write(f"**EBIT M12 con coberturas:** {ebit_con[-1]/1e6:,.1f} M USD")
@@ -225,7 +235,8 @@ st.write(f"**Ahorro (protección) en M12:** +{gap_final/1e6:,.1f} M USD")
 # TABLA DE PRECIOS
 # ============================
 
-st.subheader("Precios utilizados")
+st.subheader("📄 Precios utilizados")
+
 tabla = pd.DataFrame(
     {
         "Spot (P0)": [P_urea_spot, P_met_spot, P_mad_spot],
@@ -239,12 +250,5 @@ tabla = pd.DataFrame(
     index=["UREA", "METANOL", "MADERA"],
 )
 
-st.dataframe(
-    tabla.style.format(
-        {
-            "Spot (P0)": "{:,.2f}",
-            "Precio M12": "{:,.2f}",
-            "Variación %": "{:,.2f} %",
-        }
-    )
-)
+# Sin estilos raros para evitar bugs: tabla limpia y dinámica
+st.dataframe(tabla)
